@@ -41,28 +41,7 @@ jobs:
         # 注意：不要 `| tail`。GitHub Actions 默认不开 pipefail，
         # 管道会让 tail 的退出码覆盖 flutter test 的，测试失败 CI 仍显示绿。
 
-  # macOS 构建放到单独 job：验证 desktop 产物能编出来。
-  # 注：本仓库所在账户的 macOS runner 配额不可用（runner_id=0，排队即取消），
-  # 故 continue-on-error 设为 true——macOS 构建是尽力而为，不作为合并门禁；
-  # ubuntu 的 analyze + test 才是硬门禁。有 macOS 环境的 fork / 账户会真正执行。
-  build-macos:
-    name: build macos (debug)
-    runs-on: macos-14
-    needs: analyze-and-test
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: 3.44.4
-          cache: true
-
-      - name: 安装依赖
-        run: flutter pub get
-
-      # 说明：CocoaPods 在 GitHub 的 macOS runner 上已预装。
-      # 本机（开发机）缺 CocoaPods 时构建会跳过 pod install，那是环境问题不是代码问题。
-      - name: flutter build macos (debug)
-        run: flutter build macos --debug
+  # 说明：macOS 桌面构建（flutter build macos --debug）需 macOS/Xcode runner。
+  # 本仓库所在账户的 macOS runner 配额不可用（runner_id=0，排队即被取消），
+  # 该 job 在此账户永远无法跑，会让每个 run 显示 cancelled，故不放进 CI。
+  # desktop 产物构建由本机 / 有 macOS 环境的贡献者在本地验证（flutter build macos --debug）。

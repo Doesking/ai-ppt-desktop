@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  # 同一个分支的新提交取消旧的，避免排队浪费
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    name: analyze + test (ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: 打印环境版本
+        run: |
+          flutter --version
+          dart --version
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      # 静态检查。当前仓库仍有若干 warning / info（见 PR 讨论），
+      # 所以这里只对 error 失败；要整体收紧可改成 --fatal-warnings。
+      - name: flutter analyze
+        run: flutter analyze
+
+      - name: flutter test
+        run: flutter test --no-pub
+        # 注意：不要 `| tail`。GitHub Actions 默认不开 pipefail，
+        # 管道会让 tail 的退出码覆盖 flutter test 的，测试失败 CI 仍显示绿。
+
+  # macOS 构建放到单独 job：验证 desktop 产物能编出来。
+  # 只在 push 到 main 和 PR 时跑，成本较高。
+  build-macos:
+    name: build macos (debug)
+    runs-on: macos-14
+    needs: analyze-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      # 说明：CocoaPods 在 GitHub 的 macOS runner 上已预装。
+      # 本机（开发机）缺 CocoaPods 时构建会跳过 pod install，那是环境问题不是代码问题。
+      - name: flutter build macos (debug)
+        run: flutter build macos --debug

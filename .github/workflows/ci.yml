@@ -18,9 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # CI 固定到项目本地验证过的 Flutter 3.44.4，保证 analyze/test 门禁可复现。
+      # 新 Flutter（如 3.50）会把 file_picker 5.5.0 的插件声明判为 analyze error、
+      # 并新增 material_ui 弃用噪音，与本项目代码无关，不宜让上游迁移污染门禁。
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.44.4
           cache: true
 
       - name: 打印环境版本
@@ -53,6 +57,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.44.4
           cache: true
 
       - name: 安装依赖

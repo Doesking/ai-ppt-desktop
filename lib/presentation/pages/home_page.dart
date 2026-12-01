@@ -85,9 +85,16 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
   }
   
   Widget _buildMainContent() {
+    // 桌面窗口可能被拖得又矮又窄：内容超高时改为滚动，而不是 RenderFlex 溢出报错。
+    // 内容不超高时 SingleChildScrollView 会收缩到子树大小，由外层 Center 居中，
+    // 所以「竖排居中」的观感保持不变。
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(
             Icons.slideshow,
@@ -105,9 +112,11 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 32),
-          // Main Action Buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          // Main Action Buttons —— 窄窗口下两个按钮会横向溢出，用 Wrap 换行
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
+            runSpacing: 12,
             children: [
               ElevatedButton.icon(
                 onPressed: () {
@@ -120,7 +129,6 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
                 icon: const Icon(Icons.add),
                 label: const Text('Create New Presentation'),
               ),
-              const SizedBox(width: 16),
               OutlinedButton.icon(
                 onPressed: () {
                   // TODO: Open existing presentation
@@ -134,8 +142,11 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
           const SizedBox(height: 32),
           
           // Feature Cards
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          // 3 张卡片在窄窗口下会横向溢出（3×200 + 间距），用 Wrap 自动换行
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
+            runSpacing: 16,
             children: [
               _buildFeatureCard(
                 icon: Icons.mic,
@@ -145,7 +156,6 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
                   // TODO: Navigate to voice to PPT
                 },
               ),
-              const SizedBox(width: 16),
               _buildFeatureCard(
                 icon: Icons.videocam,
                 title: 'Video to PPT',
@@ -154,7 +164,6 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
                   // TODO: Navigate to video to PPT
                 },
               ),
-              const SizedBox(width: 16),
               _buildFeatureCard(
                 icon: Icons.people,
                 title: 'Collaborate',
@@ -176,8 +185,11 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
           const SizedBox(height: 32),
           
           // Settings, Brand Management, and Help
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          // 3 个设置按钮在窄窗口下也会横向溢出，用 Wrap 换行
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 12,
             children: [
               TextButton.icon(
                 onPressed: () {
@@ -190,7 +202,6 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
                 icon: const Icon(Icons.settings),
                 label: const Text('Settings'),
               ),
-              const SizedBox(width: 24),
               TextButton.icon(
                 onPressed: () {
                   Navigator.of(context).push(
@@ -202,7 +213,6 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
                 icon: const Icon(Icons.branding_watermark),
                 label: const Text('Brand Management'),
               ),
-              const SizedBox(width: 24),
               TextButton.icon(
                 onPressed: () {
                   Navigator.of(context).push(
@@ -217,10 +227,12 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
             ],
           ),
         ],
+          ),
+        ),
       ),
     );
   }
-  
+
   Widget _buildFeatureCard({
     required IconData icon,
     required String title,
@@ -232,7 +244,8 @@ class _HomePageState extends ConsumerState<HomePage> with WindowListener {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: 200,
+          // 固定 200px 会让 3 张卡片在窄窗口溢出；改为弹性宽度
+          constraints: const BoxConstraints(minWidth: 180, maxWidth: 300),
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [

@@ -1,5 +1,8 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -49,6 +52,11 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
   bool _isInitialized = false;
   String _currentView = 'home';
   final List<String> _initErrors = [];
+
+  // 语音 / 视频转 PPT 的运行态：录音中、生成中，UI 要据此显示不同文案，
+  // 不能让按钮点了没反应（违反「不许无限转圈」）。
+  bool _isRecording = false;
+  bool _isProcessing = false;
 
   @override
   void initState() {
@@ -381,19 +389,23 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 32),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          // 生成中显示带文案的进度条：转圈必须有说明，不许无限转圈
+          if (_isProcessing) _buildProcessingIndicator(),
+          // 窄窗口下两个按钮会横向溢出，用 Wrap 换行
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
+            runSpacing: 12,
             children: [
               ElevatedButton.icon(
-                onPressed: _startVoiceRecording,
-                icon: const Icon(Icons.mic),
-                label: const Text('Start Recording'),
+                onPressed: _isProcessing ? null : _startVoiceRecording,
+                icon: Icon(_isRecording ? Icons.stop : Icons.mic),
+                label: Text(_isRecording ? '停止录音' : '开始录音'),
               ),
-              const SizedBox(width: 16),
               OutlinedButton.icon(
-                onPressed: _importAudioFile,
+                onPressed: _isProcessing ? null : _importAudioFile,
                 icon: const Icon(Icons.upload_file),
-                label: const Text('Import Audio'),
+                label: const Text('导入音频'),
               ),
             ],
           ),
@@ -424,42 +436,175 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 32),
-          ElevatedButton.icon(
-            onPressed: _importVideoFile,
+          if (_isProcessing) _buildProcessingIndicator(),
+          OutlinedButton.icon(
+            onPressed: _isProcessing ? null : _importVideoFile,
             icon: const Icon(Icons.upload_file),
-            label: const Text('Import Video'),
+            label: const Text('导入视频'),
           ),
         ],
       ),
     );
   }
   
-  void _startVoiceRecording() {
-    // TODO: Implement voice recording
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Voice recording started'),
-        backgroundColor: Colors.blue,
-      ),
+  /// 生成中的进度条。转圈必须配文案（「不许无限转圈」红线）。
+  Widget _buildProcessingIndicator() {
+    return const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        SizedBox(width: 12),
+        Text('正在生成演示文稿，请稍候…'),
+      ],
     );
   }
-  
-  void _importAudioFile() {
-    // TODO: Implement audio file import
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Audio import not yet implemented'),
-        backgroundColor: Colors.orange,
-      ),
-    );
+
+  /// 点一次开始录音，再点一次停止并生成 PPT。
+  Future<void> _startVoiceRecording() async {
+    final audio = _audioService;
+    if (audio == null) {
+      _notifyError('录音服务未就绪，请重启应用后再试');
+      return;
+    }
+
+    if (_isRecording) {
+      final path = await audio.stopRecording();
+      _isRecording = false;
+      if (mounted) setState(() {});
+      if (path == null) {
+        _notifyError('录音已停止，但没有拿到音频文件');
+        return;
+      }
+      await _generatePPTFromAudio(path);
+      return;
+    }
+
+    final granted = await audio.requestMicrophonePermission();
+    if (!granted) {
+      _notifyError('没有麦克风权限，无法录音');
+      return;
+    }
+    try {
+      await audio.startRecording();
+    } catch (e) {
+      _notifyError('无法开始录音：$e');
+      return;
+    }
+    _isRecording = true;
+    if (mounted) setState(() {});
+    _notifyInfo('正在录音，再次点击「停止录音」并生成 PPT');
   }
-  
-  void _importVideoFile() {
-    // TODO: Implement video file import
+
+  Future<void> _importAudioFile() async {
+    final path = await _pickFile(['mp3', 'wav', 'm4a', 'aac', 'flac']);
+    if (path == null) return;
+    await _generatePPTFromAudio(path);
+  }
+
+  Future<void> _importVideoFile() async {
+    final processor = _videoToPPTProcessor;
+    if (processor == null) {
+      _notifyError('视频处理服务未就绪，请重启应用后再试');
+      return;
+    }
+    final path = await _pickFile(['mp4', 'mov', 'avi', 'mkv', 'webm']);
+    if (path == null) return;
+
+    _setProcessing(true);
+    try {
+      final outputPath = await _defaultOutputPath('video_presentation');
+      final result = await processor.processVideoToPPT(
+        videoPath: path,
+        outputPath: outputPath,
+      );
+      _reportResult(
+          result.success, result.outputPath, result.error, result.processingTime);
+    } catch (e) {
+      _notifyError('视频转 PPT 失败：$e');
+    } finally {
+      _setProcessing(false);
+    }
+  }
+
+  /// 用一个音频文件跑出 PPT（录音产出或导入的文件都走这里）。
+  Future<void> _generatePPTFromAudio(String audioPath) async {
+    final processor = _speechToPPTProcessor;
+    if (processor == null) {
+      _notifyError('语音处理服务未就绪，请重启应用后再试');
+      return;
+    }
+    _setProcessing(true);
+    try {
+      final outputPath = await _defaultOutputPath('voice_presentation');
+      final result = await processor.processAudioToPPT(
+        audioPath: audioPath,
+        outputPath: outputPath,
+      );
+      _reportResult(
+          result.success, result.outputPath, result.error, result.processingTime);
+    } catch (e) {
+      _notifyError('音频转 PPT 失败：$e');
+    } finally {
+      _setProcessing(false);
+    }
+  }
+
+  void _setProcessing(bool value) {
+    if (!mounted) return;
+    if (_isProcessing == value) return;
+    setState(() => _isProcessing = value);
+  }
+
+  /// 生成结果统一反馈：成功给路径，失败给原因，两种都不是空转圈。
+  void _reportResult(
+      bool success, String? outputPath, String? error, Duration took) {
+    if (!mounted) return;
+    if (success && outputPath != null) {
+      _notifyInfo('已生成：$outputPath（用时 ${took.inSeconds} 秒）');
+    } else {
+      _notifyError(error ?? '生成失败：处理器返回失败');
+    }
+  }
+
+  Future<String> _defaultOutputPath(String prefix) async {
+    final name = '${prefix}_${DateTime.now().millisecondsSinceEpoch ~/ 1000}.pptx';
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      return p.join(dir.path, name);
+    } catch (_) {
+      return name;
+    }
+  }
+
+  /// 弹系统文件选择器，取消或失败返回 null。
+  Future<String?> _pickFile(List<String> extensions) async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: extensions,
+      );
+      return result?.files.single.path;
+    } catch (e) {
+      _notifyError('无法打开文件选择器：$e');
+      return null;
+    }
+  }
+
+  void _notifyInfo(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _notifyError(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Video import not yet implemented'),
-        backgroundColor: Colors.orange,
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Theme.of(context).colorScheme.error,
       ),
     );
   }

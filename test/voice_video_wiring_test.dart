@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai_ppt_desktop/presentation/pages/main_app_page.dart';
+import 'package:ai_ppt_desktop/generated/app_localizations.dart';
 
 /// 语音 / 视频转 PPT 接线回归测试。
 ///
@@ -19,7 +20,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      const MaterialApp(home: ProviderScope(child: MainAppPage())),
+      const MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderScope(child: MainAppPage())),
     );
     // 覆盖 _initializeServices 里 1.5s 的插件初始化超时兜底
     await tester.pump(const Duration(milliseconds: 800));

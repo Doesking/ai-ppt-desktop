@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai_ppt_desktop/presentation/pages/main_app_page.dart';
+import 'package:ai_ppt_desktop/generated/app_localizations.dart';
 
 /// 回归测试：服务初始化失败时首页必须优雅降级，不能永久卡在加载屏。
 ///
@@ -16,7 +17,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      const MaterialApp(home: ProviderScope(child: MainAppPage())),
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ProviderScope(child: MainAppPage()),),
     );
     // 给初始化流程（含必然失败的插件调用）足够时间走完
     // 覆盖 _initializeServices 里 1.5s 的插件初始化超时兜底
@@ -42,7 +46,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      const MaterialApp(home: ProviderScope(child: MainAppPage())),
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ProviderScope(child: MainAppPage()),),
     );
     // 覆盖 _initializeServices 里 1.5s 的插件初始化超时兜底
     await tester.pump(const Duration(milliseconds: 800));

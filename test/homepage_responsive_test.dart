@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai_ppt_desktop/presentation/pages/home_page.dart';
+import 'package:ai_ppt_desktop/generated/app_localizations.dart';
 
 /// 响应式回归：桌面窗口被拖窄 / 拖短时，首页不许布局溢出。
 ///
@@ -30,7 +31,10 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        const MaterialApp(home: ProviderScope(child: HomePage())),
+        MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ProviderScope(child: HomePage()),),
       );
       // 溢出异常会在布局阶段抛出，直接让测试失败 —— 这里不需要额外 expect。
       await tester.pump(const Duration(milliseconds: 300));

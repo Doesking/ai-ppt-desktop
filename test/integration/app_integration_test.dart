@@ -149,7 +149,7 @@ void main() {
       
       // Test transcription (mock)
       final result = await speechService.transcribeAudio(
-        audioPath: 'test_audio.wav',
+        audioPath: 'test/fixtures/test_audio.wav',
       );
       
       expect(result, isNotNull);

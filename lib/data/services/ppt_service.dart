@@ -1,16 +1,18 @@
 import 'dart:io';
-import 'package:flutter_pptx/flutter_pptx.dart';
 import 'package:dart_pptx/dart_pptx.dart';
+// Layout 未被 dart_pptx 公开导出，需直接引用（包内 API 缺口）
+// ignore: implementation_imports
+import 'package:dart_pptx/src/classes/layout.dart';
 import 'package:path/path.dart' as path;
 
 class PPTService {
   /// Create a new presentation with title slide
-  Future<Powerpoint> createPresentation({
+  Future<PowerPoint> createPresentation({
     required String title,
     String? author,
     String? company,
   }) async {
-    final pres = Powerpoint();
+    final pres = PowerPoint();
     
     // Set metadata
     pres.title = title;
@@ -28,7 +30,7 @@ class PPTService {
   
   /// Add a title and bullets slide
   void addTitleAndBulletsSlide({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     required String title,
     String? subtitle,
     required List<String> bullets,
@@ -42,7 +44,7 @@ class PPTService {
   
   /// Add a section slide
   void addSectionSlide({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     required String section,
   }) {
     presentation.addSectionSlide(
@@ -52,7 +54,7 @@ class PPTService {
   
   /// Add a quote slide
   void addQuoteSlide({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     required String quote,
     required String attribution,
   }) {
@@ -64,7 +66,7 @@ class PPTService {
   
   /// Add a big fact slide
   void addBigFactSlide({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     required String fact,
     required String information,
   }) {
@@ -76,7 +78,7 @@ class PPTService {
   
   /// Add a photo slide
   void addPhotoSlide({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     required String imagePath,
     required String imageName,
   }) {
@@ -90,7 +92,7 @@ class PPTService {
   
   /// Add a title and photo slide
   void addTitleAndPhotoSlide({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     required String title,
     String? subtitle,
     required String imagePath,
@@ -108,11 +110,14 @@ class PPTService {
   
   /// Save presentation to file
   Future<String> savePresentation({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     required String fileName,
     String? directory,
   }) async {
     final bytes = await presentation.save();
+    if (bytes == null) {
+      throw Exception('保存失败：PPTX 生成返回空数据');
+    }
     
     // Determine save path
     final saveDir = directory ?? Directory.current.path;
@@ -126,8 +131,8 @@ class PPTService {
   }
   
   /// Create presentation from markdown
-  Future<Powerpoint> createFromMarkdown(String markdown) async {
-    final pres = Powerpoint();
+  Future<PowerPoint> createFromMarkdown(String markdown) async {
+    final pres = PowerPoint();
     await pres.addSlidesFromMarkdown(markdown);
     return pres;
   }
@@ -162,7 +167,7 @@ class PPTService {
   
   /// Set presentation layout
   void setLayout({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     String layoutType = '16x9',
   }) {
     switch (layoutType) {
@@ -173,7 +178,7 @@ class PPTService {
         presentation.layout = Layout.screen16x10();
         break;
       case 'wide':
-        presentation.layout = Layout.screenWide();
+        presentation.layout = Layout.layoutWide();
         break;
       case '16x9':
       default:
@@ -184,7 +189,7 @@ class PPTService {
   
   /// Show slide numbers
   void showSlideNumbers({
-    required Powerpoint presentation,
+    required PowerPoint presentation,
     bool show = true,
   }) {
     presentation.showSlideNumbers = show;

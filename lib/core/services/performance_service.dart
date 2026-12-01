@@ -161,7 +161,10 @@ class PerformanceService {
   
   void _recordMetric(PerformanceMetric metric) {
     _metrics.add(metric);
-    _metricController.add(metric);
+    // Guard against adding to a closed stream (e.g. after dispose()).
+    if (!_metricController.isClosed) {
+      _metricController.add(metric);
+    }
     
     // Keep only last 1000 metrics
     if (_metrics.length > 1000) {

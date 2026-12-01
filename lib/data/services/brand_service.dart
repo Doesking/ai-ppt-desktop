@@ -289,6 +289,7 @@ class BrandService {
         ),
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
+        metadata: {},
       ),
       BrandProfile(
         id: 'default_creative',
@@ -315,6 +316,7 @@ class BrandService {
         ),
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
+        metadata: {},
       ),
     ];
     

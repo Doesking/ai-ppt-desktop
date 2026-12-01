@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import '../models/model_manager.dart';
 import '../../data/services/video_service.dart';
-import '../../data/services/audio_service.dart';
+import '../../data/services/audio_service.dart' hide AudioFormat, AudioQuality;
 import '../../data/services/speech_recognition_service.dart';
 import '../../data/services/ppt_service.dart';
 

@@ -136,7 +136,10 @@ class ErrorService {
   /// Log error to internal storage
   void _logError(AppError error) {
     _errorLog.add(error);
-    _errorController.add(error);
+    // Guard against adding to a closed stream (e.g. after dispose()).
+    if (!_errorController.isClosed) {
+      _errorController.add(error);
+    }
     
     // Keep only last 100 errors
     if (_errorLog.length > 100) {
@@ -242,6 +245,7 @@ enum ErrorType {
   application,
   aiModel,
   file,
+  permission,
   network,
   critical,
 }

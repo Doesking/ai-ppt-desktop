@@ -42,11 +42,14 @@ jobs:
         # 管道会让 tail 的退出码覆盖 flutter test 的，测试失败 CI 仍显示绿。
 
   # macOS 构建放到单独 job：验证 desktop 产物能编出来。
-  # 只在 push 到 main 和 PR 时跑，成本较高。
+  # 注：本仓库所在账户的 macOS runner 配额不可用（runner_id=0，排队即取消），
+  # 故 continue-on-error 设为 true——macOS 构建是尽力而为，不作为合并门禁；
+  # ubuntu 的 analyze + test 才是硬门禁。有 macOS 环境的 fork / 账户会真正执行。
   build-macos:
     name: build macos (debug)
     runs-on: macos-14
     needs: analyze-and-test
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 

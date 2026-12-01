@@ -29,90 +29,131 @@ class MainAppPage extends ConsumerStatefulWidget {
 }
 
 class _MainAppPageState extends ConsumerState<MainAppPage> {
-  // Services
-  late final PPTService _pptService;
-  late final AudioService _audioService;
-  late final VideoService _videoService;
-  late final SpeechRecognitionService _speechService;
-  late final CollaborationService _collaborationService;
-  late final BrandService _brandService;
-  
+  // Services —— 全部可空：任一服务的构造函数或 initialize() 抛错都不能阻塞首页。
+  // 否则「60 秒上手」直接落空，界面会永久停在加载屏。
+  PPTService? _pptService;
+  AudioService? _audioService;
+  VideoService? _videoService;
+  SpeechRecognitionService? _speechService;
+  CollaborationService? _collaborationService;
+  BrandService? _brandService;
+
   // AI Components
-  late final ModelManager _modelManager;
-  late final ContentGenerator _contentGenerator;
-  late final TemplateRecommender _templateRecommender;
-  late final SpeechToPPTProcessor _speechToPPTProcessor;
-  late final VideoToPPTProcessor _videoToPPTProcessor;
-  
+  ModelManager? _modelManager;
+  ContentGenerator? _contentGenerator;
+  TemplateRecommender? _templateRecommender;
+  SpeechToPPTProcessor? _speechToPPTProcessor;
+  VideoToPPTProcessor? _videoToPPTProcessor;
+
   // State
   bool _isInitialized = false;
   String _currentView = 'home';
-  
+  final List<String> _initErrors = [];
+
   @override
   void initState() {
     super.initState();
     _initializeServices();
   }
-  
-  Future<void> _initializeServices() async {
+
+  /// 构造一个服务；抛错时记录并返回 null，不向外冒泡。
+  T? _tryCreate<T>(T Function() create) {
     try {
-      // Initialize services
-      _pptService = PPTService();
-      _audioService = AudioService();
-      _videoService = VideoService();
-      _speechService = SpeechRecognitionService();
-      _collaborationService = CollaborationService();
-      _brandService = BrandService();
-      
-      // Initialize AI components
-      _modelManager = ModelManager();
-      _contentGenerator = ContentGenerator(_modelManager);
-      _templateRecommender = TemplateRecommender();
-      _speechToPPTProcessor = SpeechToPPTProcessor(
-        modelManager: _modelManager,
-        speechService: _speechService,
-        pptService: _pptService,
-      );
-      _videoToPPTProcessor = VideoToPPTProcessor(
-        modelManager: _modelManager,
-        videoService: _videoService,
-        audioService: _audioService,
-        speechService: _speechService,
-        pptService: _pptService,
-      );
-      
-      // Initialize services
-      await _audioService.initialize();
-      await _videoService.initialize();
-      await _speechService.initialize();
-      await _collaborationService.initialize();
-      await _brandService.initialize();
-      
-      setState(() {
-        _isInitialized = true;
+      return create();
+    } catch (e) {
+      _recordInitError(e);
+      return null;
+    }
+  }
+
+  void _recordInitError(Object e) {
+    final message = '$e';
+    _initErrors.add(message);
+    debugPrint('Service init failed: $message');
+  }
+
+  /// 安全地跑一个异步初始化：失败只记录，不让 Future.wait 整体炸掉。
+  Future<void> _safeInit(Future<void> Function() init) {
+    try {
+      return Future.sync(init).catchError((Object e) {
+        _recordInitError(e);
       });
     } catch (e) {
-      debugPrint('Failed to initialize services: $e');
-      // Show error to user
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to initialize: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      _recordInitError(e);
+      return Future.value();
+    }
+  }
+
+  Future<void> _initializeServices() async {
+    // 1) 构造服务（AudioService 等依赖平台插件，可能在测试 / 无插件环境下失败）
+    _pptService = _tryCreate(PPTService.new);
+    _videoService = _tryCreate(VideoService.new);
+    _collaborationService = _tryCreate(CollaborationService.new);
+    _brandService = _tryCreate(BrandService.new);
+    _speechService = _tryCreate(SpeechRecognitionService.new);
+    _audioService = _tryCreate(AudioService.new);
+
+    // 2) 构造 AI 组件
+    _modelManager = _tryCreate(ModelManager.new);
+    final manager = _modelManager;
+    if (manager != null) {
+      _contentGenerator = _tryCreate(() => ContentGenerator(manager));
+    }
+    _templateRecommender = _tryCreate(TemplateRecommender.new);
+
+    final speech = _speechService;
+    final ppt = _pptService;
+    if (manager != null && speech != null && ppt != null) {
+      _speechToPPTProcessor = _tryCreate(() => SpeechToPPTProcessor(
+            modelManager: manager,
+            speechService: speech,
+            pptService: ppt,
+          ));
+    }
+    final video = _videoService;
+    final audio = _audioService;
+    if (manager != null &&
+        video != null &&
+        audio != null &&
+        speech != null &&
+        ppt != null) {
+      _videoToPPTProcessor = _tryCreate(() => VideoToPPTProcessor(
+            modelManager: manager,
+            videoService: video,
+            audioService: audio,
+            speechService: speech,
+            pptService: ppt,
+          ));
+    }
+
+    // 3) 异步初始化插件相关服务：失败或卡住都只记录，不阻塞首页。
+    //    插件通道在无 handler 时可能永不返回（headless / 测试环境），
+    //    因此必须给超时兜底，否则首页会永久停在加载屏。
+    await Future.wait([
+      _safeInit(() => _audioService?.initialize() ?? Future.value()),
+      _safeInit(() => _videoService?.initialize() ?? Future.value()),
+      _safeInit(() => _speechService?.initialize() ?? Future.value()),
+      _safeInit(() => _collaborationService?.initialize() ?? Future.value()),
+      _safeInit(() => _brandService?.initialize() ?? Future.value()),
+    ]).timeout(const Duration(milliseconds: 1500), onTimeout: () {
+      _recordInitError('service initialization timed out');
+      return [];
+    });
+
+    // 无论部分服务是否失败，首页都先亮起来；不可用的功能在点到时给出文案。
+    if (mounted) {
+      setState(() => _isInitialized = true);
     }
   }
 
   @override
   void dispose() {
-    // Dispose services
-    _audioService.dispose();
-    _modelManager.dispose();
-    _collaborationService.dispose();
-    _brandService.dispose();
-    
+    // 服务可空，用 ? 避免未成功构造时抛 LateInitializationError
+    _audioService?.dispose();
+    _modelManager?.dispose();
+    _collaborationService?.dispose();
+    _brandService?.dispose();
+
     super.dispose();
   }
 
@@ -205,18 +246,24 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
           ),
           
           // Navigation Tabs
+          // 7 个导航标签在窄窗口下会 RenderFlex overflowed，
+          // 用 FittedBox.scaleDown 让整条导航栏等比缩小而不是溢出报错。
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildNavTab('home', 'Home', Icons.home),
-                _buildNavTab('editor', 'Editor', Icons.edit),
-                _buildNavTab('voice', 'Voice', Icons.mic),
-                _buildNavTab('video', 'Video', Icons.videocam),
-                _buildNavTab('collaborate', 'Collaborate', Icons.people),
-                _buildNavTab('brands', 'Brands', Icons.branding_watermark),
-                _buildNavTab('settings', 'Settings', Icons.settings),
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildNavTab('home', 'Home', Icons.home),
+                  _buildNavTab('editor', 'Editor', Icons.edit),
+                  _buildNavTab('voice', 'Voice', Icons.mic),
+                  _buildNavTab('video', 'Video', Icons.videocam),
+                  _buildNavTab('collaborate', 'Collaborate', Icons.people),
+                  _buildNavTab('brands', 'Brands', Icons.branding_watermark),
+                  _buildNavTab('settings', 'Settings', Icons.settings),
+                ],
+              ),
             ),
           ),
           

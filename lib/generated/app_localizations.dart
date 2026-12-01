@@ -673,6 +673,162 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'设置已恢复默认'**
   String get settingsResetDone;
+
+  /// No description provided for @editorTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI PPT 编辑器'**
+  String get editorTitle;
+
+  /// No description provided for @editorTopic.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题'**
+  String get editorTopic;
+
+  /// No description provided for @editorTopicHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入演示主题'**
+  String get editorTopicHint;
+
+  /// No description provided for @editorStyle.
+  ///
+  /// In zh, this message translates to:
+  /// **'风格'**
+  String get editorStyle;
+
+  /// No description provided for @editorSlideCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'幻灯片数量：{n}'**
+  String editorSlideCount(int n);
+
+  /// No description provided for @editorContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容'**
+  String get editorContent;
+
+  /// No description provided for @editorContentHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入额外内容或指令'**
+  String get editorContentHint;
+
+  /// No description provided for @editorGenerating.
+  ///
+  /// In zh, this message translates to:
+  /// **'生成中…'**
+  String get editorGenerating;
+
+  /// No description provided for @editorGenerate.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用 AI 生成'**
+  String get editorGenerate;
+
+  /// No description provided for @editorRecommendedTemplates.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐模板'**
+  String get editorRecommendedTemplates;
+
+  /// No description provided for @editorTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'模板'**
+  String get editorTemplate;
+
+  /// No description provided for @editorEnterTopic.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入主题并生成幻灯片'**
+  String get editorEnterTopic;
+
+  /// No description provided for @editorSlideNumber.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {n} 页'**
+  String editorSlideNumber(int n);
+
+  /// No description provided for @editorUntitled.
+  ///
+  /// In zh, this message translates to:
+  /// **'无标题'**
+  String get editorUntitled;
+
+  /// No description provided for @editorSlideProperties.
+  ///
+  /// In zh, this message translates to:
+  /// **'幻灯片属性'**
+  String get editorSlideProperties;
+
+  /// No description provided for @editorSlides.
+  ///
+  /// In zh, this message translates to:
+  /// **'幻灯片（{n}）'**
+  String editorSlides(int n);
+
+  /// No description provided for @editorExport.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出'**
+  String get editorExport;
+
+  /// No description provided for @editorSavePptx.
+  ///
+  /// In zh, this message translates to:
+  /// **'另存为 PPTX'**
+  String get editorSavePptx;
+
+  /// No description provided for @editorExportMarkdown.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出为 Markdown'**
+  String get editorExportMarkdown;
+
+  /// No description provided for @editorPleaseEnterTopic.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入主题'**
+  String get editorPleaseEnterTopic;
+
+  /// No description provided for @editorGeneratedSlides.
+  ///
+  /// In zh, this message translates to:
+  /// **'已生成 {n} 页幻灯片'**
+  String editorGeneratedSlides(int n);
+
+  /// No description provided for @editorErrorGenerating.
+  ///
+  /// In zh, this message translates to:
+  /// **'生成演示文稿出错：{e}'**
+  String editorErrorGenerating(String e);
+
+  /// No description provided for @editorAppliedTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'已应用模板：{name}'**
+  String editorAppliedTemplate(String name);
+
+  /// No description provided for @editorSavedTo.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存到：{path}'**
+  String editorSavedTo(String path);
+
+  /// No description provided for @editorErrorSaving.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存出错：{e}'**
+  String editorErrorSaving(String e);
+
+  /// No description provided for @editorMarkdownExported.
+  ///
+  /// In zh, this message translates to:
+  /// **'Markdown 已导出到剪贴板'**
+  String get editorMarkdownExported;
 }
 
 class _AppLocalizationsDelegate

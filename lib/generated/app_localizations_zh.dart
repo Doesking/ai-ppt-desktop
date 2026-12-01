@@ -297,4 +297,98 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsResetDone => '设置已恢复默认';
+
+  @override
+  String get editorTitle => 'AI PPT 编辑器';
+
+  @override
+  String get editorTopic => '主题';
+
+  @override
+  String get editorTopicHint => '输入演示主题';
+
+  @override
+  String get editorStyle => '风格';
+
+  @override
+  String editorSlideCount(int n) {
+    return '幻灯片数量：$n';
+  }
+
+  @override
+  String get editorContent => '内容';
+
+  @override
+  String get editorContentHint => '输入额外内容或指令';
+
+  @override
+  String get editorGenerating => '生成中…';
+
+  @override
+  String get editorGenerate => '使用 AI 生成';
+
+  @override
+  String get editorRecommendedTemplates => '推荐模板';
+
+  @override
+  String get editorTemplate => '模板';
+
+  @override
+  String get editorEnterTopic => '输入主题并生成幻灯片';
+
+  @override
+  String editorSlideNumber(int n) {
+    return '第 $n 页';
+  }
+
+  @override
+  String get editorUntitled => '无标题';
+
+  @override
+  String get editorSlideProperties => '幻灯片属性';
+
+  @override
+  String editorSlides(int n) {
+    return '幻灯片（$n）';
+  }
+
+  @override
+  String get editorExport => '导出';
+
+  @override
+  String get editorSavePptx => '另存为 PPTX';
+
+  @override
+  String get editorExportMarkdown => '导出为 Markdown';
+
+  @override
+  String get editorPleaseEnterTopic => '请输入主题';
+
+  @override
+  String editorGeneratedSlides(int n) {
+    return '已生成 $n 页幻灯片';
+  }
+
+  @override
+  String editorErrorGenerating(String e) {
+    return '生成演示文稿出错：$e';
+  }
+
+  @override
+  String editorAppliedTemplate(String name) {
+    return '已应用模板：$name';
+  }
+
+  @override
+  String editorSavedTo(String path) {
+    return '已保存到：$path';
+  }
+
+  @override
+  String editorErrorSaving(String e) {
+    return '保存出错：$e';
+  }
+
+  @override
+  String get editorMarkdownExported => 'Markdown 已导出到剪贴板';
 }

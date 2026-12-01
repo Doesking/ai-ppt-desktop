@@ -307,4 +307,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsResetDone => 'Settings reset to defaults';
+
+  @override
+  String get editorTitle => 'AI PPT Editor';
+
+  @override
+  String get editorTopic => 'Topic';
+
+  @override
+  String get editorTopicHint => 'Enter presentation topic';
+
+  @override
+  String get editorStyle => 'Style';
+
+  @override
+  String editorSlideCount(int n) {
+    return 'Slide Count: $n';
+  }
+
+  @override
+  String get editorContent => 'Content';
+
+  @override
+  String get editorContentHint => 'Enter additional content or instructions';
+
+  @override
+  String get editorGenerating => 'Generating…';
+
+  @override
+  String get editorGenerate => 'Generate with AI';
+
+  @override
+  String get editorRecommendedTemplates => 'Recommended Templates';
+
+  @override
+  String get editorTemplate => 'Template';
+
+  @override
+  String get editorEnterTopic => 'Enter a topic and generate slides';
+
+  @override
+  String editorSlideNumber(int n) {
+    return 'Slide $n';
+  }
+
+  @override
+  String get editorUntitled => 'Untitled';
+
+  @override
+  String get editorSlideProperties => 'Slide Properties';
+
+  @override
+  String editorSlides(int n) {
+    return 'Slides ($n)';
+  }
+
+  @override
+  String get editorExport => 'Export';
+
+  @override
+  String get editorSavePptx => 'Save as PPTX';
+
+  @override
+  String get editorExportMarkdown => 'Export as Markdown';
+
+  @override
+  String get editorPleaseEnterTopic => 'Please enter a topic';
+
+  @override
+  String editorGeneratedSlides(int n) {
+    return 'Generated $n slides';
+  }
+
+  @override
+  String editorErrorGenerating(String e) {
+    return 'Error generating presentation: $e';
+  }
+
+  @override
+  String editorAppliedTemplate(String name) {
+    return 'Applied template: $name';
+  }
+
+  @override
+  String editorSavedTo(String path) {
+    return 'Saved to: $path';
+  }
+
+  @override
+  String editorErrorSaving(String e) {
+    return 'Error saving: $e';
+  }
+
+  @override
+  String get editorMarkdownExported => 'Markdown exported to clipboard';
 }

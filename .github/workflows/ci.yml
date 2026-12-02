@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  analyze-and-test:
+    name: analyze + test (ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # CI 固定到项目本地验证过的 Flutter 3.44.4，保证 analyze/test 门禁可复现。
+      # 新 Flutter（如 3.50）会把 file_picker 5.5.0 的插件声明判为 analyze error、
+      # 并新增 material_ui 弃用噪音，与本项目代码无关，不宜让上游迁移污染门禁。
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.4
+          cache: true
+
+      - name: 打印环境版本
+        run: |
+          flutter --version
+          dart --version
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      # 静态检查。当前仓库仍有若干历史 warning / info（见 PR 讨论），
+      # 所以这里只对 error 失败；要整体收紧可改成 --fatal-warnings。
+      # 注：本 Flutter 版本默认把 warning 当 fatal，必须显式关掉，否则 CI 永远红。
+      - name: flutter analyze
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos
+
+      - name: flutter test
+        run: flutter test --no-pub
+        # 注意：不要 `| tail`。GitHub Actions 默认不开 pipefail，
+        # 管道会让 tail 的退出码覆盖 flutter test 的，测试失败 CI 仍显示绿。
+
+  # 说明：macOS 桌面构建（flutter build macos --debug）需 macOS/Xcode runner。
+  # 本仓库所在账户的 macOS runner 配额不可用（runner_id=0，排队即被取消），
+  # 该 job 在此账户永远无法跑，会让每个 run 显示 cancelled，故不放进 CI。
+  # desktop 产物构建由本机 / 有 macOS 环境的贡献者在本地验证（flutter build macos --debug）。

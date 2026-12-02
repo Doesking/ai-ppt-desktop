@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../generated/app_localizations.dart';
 import '../../data/services/ppt_service.dart';
-import '../../ai/processors/content_generator.dart';
 import '../../ai/processors/template_recommender.dart';
 
 class PPTEditorPage extends ConsumerStatefulWidget {
   final String? initialTopic;
-  
+
   const PPTEditorPage({super.key, this.initialTopic});
 
   @override
@@ -20,13 +20,13 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
   final PPTService _pptService = PPTService();
   final TextEditingController _topicController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  
+
   String _selectedStyle = 'business';
   int _slideCount = 10;
   bool _isGenerating = false;
   List<Map<String, dynamic>> _slides = [];
   List<Map<String, dynamic>> _templateRecommendations = [];
-  
+
   @override
   void initState() {
     super.initState();
@@ -34,7 +34,7 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
       _topicController.text = widget.initialTopic!;
     }
   }
-  
+
   @override
   void dispose() {
     _topicController.dispose();
@@ -49,19 +49,19 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
         children: [
           // Title Bar
           _buildTitleBar(),
-          
+
           // Main Content
           Expanded(
             child: Row(
               children: [
                 // Left Panel - Controls
                 _buildLeftPanel(),
-                
+
                 // Center - Slide Preview
                 Expanded(
                   child: _buildSlidePreview(),
                 ),
-                
+
                 // Right Panel - Properties
                 _buildRightPanel(),
               ],
@@ -71,7 +71,7 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
       ),
     );
   }
-  
+
   Widget _buildTitleBar() {
     return Container(
       height: 40,
@@ -92,7 +92,7 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
           ),
           const SizedBox(width: 16),
           Text(
-            'AI PPT Editor',
+            AppLocalizations.of(context).editorTitle,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const Spacer(),
@@ -113,8 +113,9 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
       ),
     );
   }
-  
+
   Widget _buildLeftPanel() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: 300,
       decoration: BoxDecoration(
@@ -133,35 +134,39 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
           children: [
             // Topic Input
             Text(
-              'Topic',
+              l10n.editorTopic,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _topicController,
-              decoration: const InputDecoration(
-                hintText: 'Enter presentation topic',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: l10n.editorTopicHint,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Style Selection
             Text(
-              'Style',
+              l10n.editorStyle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _selectedStyle,
+              initialValue: _selectedStyle,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'business', child: Text('Business')),
-                DropdownMenuItem(value: 'academic', child: Text('Academic')),
-                DropdownMenuItem(value: 'creative', child: Text('Creative')),
-                DropdownMenuItem(value: 'minimalist', child: Text('Minimalist')),
+              items: [
+                DropdownMenuItem(
+                    value: 'business', child: Text(l10n.styleBusiness)),
+                DropdownMenuItem(
+                    value: 'academic', child: Text(l10n.styleAcademic)),
+                DropdownMenuItem(
+                    value: 'creative', child: Text(l10n.styleCreative)),
+                DropdownMenuItem(
+                    value: 'minimalist', child: Text(l10n.styleMinimalist)),
               ],
               onChanged: (value) {
                 setState(() {
@@ -170,10 +175,10 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
               },
             ),
             const SizedBox(height: 16),
-            
+
             // Slide Count
             Text(
-              'Slide Count: $_slideCount',
+              l10n.editorSlideCount(_slideCount),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -189,58 +194,62 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
               },
             ),
             const SizedBox(height: 16),
-            
+
             // Content Input
             Text(
-              'Content',
+              l10n.editorContent,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _contentController,
               maxLines: 5,
-              decoration: const InputDecoration(
-                hintText: 'Enter additional content or instructions',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: l10n.editorContentHint,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Generate Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: _isGenerating ? null : _generatePresentation,
-                icon: _isGenerating 
+                icon: _isGenerating
                     ? const SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.auto_awesome),
-                label: Text(_isGenerating ? 'Generating...' : 'Generate with AI'),
+                label: Text(_isGenerating
+                    ? l10n.editorGenerating
+                    : l10n.editorGenerate),
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Template Recommendations
             if (_templateRecommendations.isNotEmpty) ...[
               Text(
-                'Recommended Templates',
+                l10n.editorRecommendedTemplates,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              ..._templateRecommendations.map((template) => _buildTemplateCard(template)),
+              ..._templateRecommendations
+                  .map((template) => _buildTemplateCard(template)),
             ],
           ],
         ),
       ),
     );
   }
-  
+
   Widget _buildTemplateCard(Map<String, dynamic> template) {
     final colors = List<String>.from(template['colors'] ?? []);
-    
+    final l10n = AppLocalizations.of(context);
+
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
@@ -251,21 +260,27 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
             borderRadius: BorderRadius.circular(4),
             gradient: colors.isNotEmpty
                 ? LinearGradient(
-                    colors: colors.take(2).map((c) => Color(int.parse(c.replaceFirst('#', '0xFF')))).toList(),
+                    colors: colors
+                        .take(2)
+                        .map((c) =>
+                            Color(int.parse(c.replaceFirst('#', '0xFF'))))
+                        .toList(),
                   )
                 : null,
             color: colors.isEmpty ? Colors.grey : null,
           ),
         ),
-        title: Text(template['name'] ?? 'Template'),
+        title: Text(template['name'] ?? l10n.editorTemplate),
         subtitle: Text(template['description'] ?? ''),
-        trailing: Text('${(template['score'] as double?)?.toStringAsFixed(1) ?? '0.0'}'),
+        trailing: Text(
+            '${(template['score'] as double?)?.toStringAsFixed(1) ?? '0.0'}'),
         onTap: () => _applyTemplate(template),
       ),
     );
   }
-  
+
   Widget _buildSlidePreview() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       color: Colors.grey[100],
       child: _slides.isEmpty
@@ -280,7 +295,7 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Enter a topic and generate slides',
+                    l10n.editorEnterTopic,
                     style: TextStyle(
                       color: Colors.grey[600],
                       fontSize: 16,
@@ -298,8 +313,9 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
             ),
     );
   }
-  
+
   Widget _buildSlideCard(Map<String, dynamic> slide, int index) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       child: Container(
@@ -311,7 +327,7 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
             Row(
               children: [
                 Text(
-                  'Slide ${index + 1}',
+                  l10n.editorSlideNumber(index + 1),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const Spacer(),
@@ -323,7 +339,7 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              slide['title'] ?? 'Untitled',
+              slide['title'] ?? l10n.editorUntitled,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -340,8 +356,9 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
       ),
     );
   }
-  
+
   Widget _buildRightPanel() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: 250,
       decoration: BoxDecoration(
@@ -359,15 +376,15 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Slide Properties',
+              l10n.editorSlideProperties,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 16),
-            
+
             // Slide list
             if (_slides.isNotEmpty) ...[
               Text(
-                'Slides (${_slides.length})',
+                l10n.editorSlides(_slides.length),
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: 8),
@@ -378,7 +395,8 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
                     child: Text('${entry.key + 1}'),
                   ),
                   title: Text(
-                    entry.value['title'] ?? 'Slide ${entry.key + 1}',
+                    entry.value['title'] ??
+                        l10n.editorSlideNumber(entry.key + 1),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -386,12 +404,12 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
                 );
               }),
             ],
-            
+
             const SizedBox(height: 16),
-            
+
             // Export options
             Text(
-              'Export',
+              l10n.editorExport,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -400,7 +418,7 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
               child: ElevatedButton.icon(
                 onPressed: _slides.isEmpty ? null : _exportPresentation,
                 icon: const Icon(Icons.save),
-                label: const Text('Save as PPTX'),
+                label: Text(l10n.editorSavePptx),
               ),
             ),
             const SizedBox(height: 8),
@@ -409,7 +427,7 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
               child: OutlinedButton.icon(
                 onPressed: _slides.isEmpty ? null : _exportAsMarkdown,
                 icon: const Icon(Icons.code),
-                label: const Text('Export as Markdown'),
+                label: Text(l10n.editorExportMarkdown),
               ),
             ),
           ],
@@ -417,50 +435,51 @@ class _PPTEditorPageState extends ConsumerState<PPTEditorPage> {
       ),
     );
   }
-  
+
   Future<void> _generatePresentation() async {
+    final l10n = AppLocalizations.of(context);
     if (_topicController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a topic')),
+        SnackBar(content: Text(l10n.editorPleaseEnterTopic)),
       );
       return;
     }
-    
+
     setState(() {
       _isGenerating = true;
     });
-    
+
     try {
       // Generate content (simplified for demo)
       final content = _generateDemoContent();
-      
+
       // Get template recommendations
       final recommender = TemplateRecommender();
       final recommendations = await recommender.recommendTemplates(
         content: content,
         style: _selectedStyle,
       );
-      
+
       setState(() {
         _templateRecommendations = recommendations;
         _slides = _parseContentToSlides(content);
         _isGenerating = false;
       });
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Generated ${_slides.length} slides')),
+        SnackBar(content: Text(l10n.editorGeneratedSlides(_slides.length))),
       );
     } catch (e) {
       setState(() {
         _isGenerating = false;
       });
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error generating presentation: $e')),
+        SnackBar(content: Text(l10n.editorErrorGenerating(e.toString()))),
       );
     }
   }
-  
+
   String _generateDemoContent() {
     final topic = _topicController.text;
     return '''
@@ -482,14 +501,14 @@ Conclusion
 • Next steps
 ''';
   }
-  
+
   List<Map<String, dynamic>> _parseContentToSlides(String content) {
     final slides = <Map<String, dynamic>>[];
     final lines = content.split('\n');
-    
+
     String? currentTitle;
     final currentContent = StringBuffer();
-    
+
     for (final line in lines) {
       if (line.trim().isEmpty) {
         if (currentTitle != null) {
@@ -507,7 +526,7 @@ Conclusion
         currentContent.writeln(line);
       }
     }
-    
+
     if (currentTitle != null) {
       slides.add({
         'type': 'content',
@@ -515,61 +534,70 @@ Conclusion
         'content': currentContent.toString().trim(),
       });
     }
-    
+
     return slides;
   }
-  
+
   void _applyTemplate(Map<String, dynamic> template) {
+    final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Applied template: ${template['name']}')),
+      SnackBar(
+          content: Text(
+              l10n.editorAppliedTemplate(template['name']?.toString() ?? ''))),
     );
   }
-  
+
   Future<void> _exportPresentation() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final presentation = await _pptService.createPresentation(
         title: _topicController.text,
         author: 'AI PPT Desktop',
       );
-      
+
       for (final slide in _slides) {
         _pptService.addTitleAndBulletsSlide(
           presentation: presentation,
-          title: slide['title'] ?? 'Untitled',
-          bullets: (slide['content'] as String?)?.split('\n').where((l) => l.trim().isNotEmpty).toList() ?? [],
+          title: slide['title'] ?? l10n.editorUntitled,
+          bullets: (slide['content'] as String?)
+                  ?.split('\n')
+                  .where((l) => l.trim().isNotEmpty)
+                  .toList() ??
+              [],
         );
       }
-      
+
       final filePath = await _pptService.savePresentation(
         presentation: presentation,
         fileName: '${_topicController.text.replaceAll(' ', '_')}.pptx',
       );
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saved to: $filePath')),
+        SnackBar(content: Text(l10n.editorSavedTo(filePath))),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving: $e')),
+        SnackBar(content: Text(l10n.editorErrorSaving(e.toString()))),
       );
     }
   }
-  
+
   void _exportAsMarkdown() {
+    final l10n = AppLocalizations.of(context);
     final markdown = StringBuffer();
     markdown.writeln('# ${_topicController.text}');
     markdown.writeln();
-    
+
     for (final slide in _slides) {
       markdown.writeln('## ${slide['title']}');
       markdown.writeln();
       markdown.writeln(slide['content']);
       markdown.writeln();
     }
-    
+
     // In a real app, you would save this to a file
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Markdown exported to clipboard')),
+      SnackBar(content: Text(l10n.editorMarkdownExported)),
     );
   }
 }

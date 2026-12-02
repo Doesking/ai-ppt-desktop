@@ -265,22 +265,22 @@ docs:
 .PHONY: script-setup
 script-setup:
 	@echo "$(BLUE)[INFO]$(NC) 运行一键启动脚本..."
-	$(SCRIPT_PATH) --setup
+	python3 start.py setup
 
 .PHONY: script-run
 script-run:
 	@echo "$(BLUE)[INFO]$(NC) 运行一键启动脚本..."
-	$(SCRIPT_PATH) --run
+	python3 start.py run
 
 .PHONY: script-build
 script-build:
 	@echo "$(BLUE)[INFO]$(NC) 运行一键启动脚本..."
-	$(SCRIPT_PATH) --build
+	python3 start.py build
 
 .PHONY: script-full
 script-full:
 	@echo "$(BLUE)[INFO]$(NC) 运行一键启动脚本..."
-	$(SCRIPT_PATH)
+	python3 start.py
 
 # Git 操作
 .PHONY: git-status

@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../generated/app_localizations.dart';
 import '../../data/services/ppt_service.dart';
 import '../../data/services/audio_service.dart';
 import '../../data/services/video_service.dart';
@@ -368,6 +369,7 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
   }
   
   Widget _buildVoiceToPPTView() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -379,12 +381,12 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
           ),
           const SizedBox(height: 24),
           Text(
-            'Voice to PPT',
+            l10n.voiceTitle,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 16),
           Text(
-            'Record audio or import audio files to generate presentations',
+            l10n.voiceSubtitle,
             style: Theme.of(context).textTheme.bodyLarge,
             textAlign: TextAlign.center,
           ),
@@ -400,12 +402,12 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
               ElevatedButton.icon(
                 onPressed: _isProcessing ? null : _startVoiceRecording,
                 icon: Icon(_isRecording ? Icons.stop : Icons.mic),
-                label: Text(_isRecording ? '停止录音' : '开始录音'),
+                label: Text(_isRecording ? l10n.voiceStopRecording : l10n.voiceStartRecording),
               ),
               OutlinedButton.icon(
                 onPressed: _isProcessing ? null : _importAudioFile,
                 icon: const Icon(Icons.upload_file),
-                label: const Text('导入音频'),
+                label: Text(l10n.voiceImportAudio),
               ),
             ],
           ),
@@ -415,6 +417,7 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
   }
   
   Widget _buildVideoToPPTView() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -426,12 +429,12 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
           ),
           const SizedBox(height: 24),
           Text(
-            'Video to PPT',
+            l10n.videoTitle,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 16),
           Text(
-            'Import video files to extract content and generate presentations',
+            l10n.videoSubtitle,
             style: Theme.of(context).textTheme.bodyLarge,
             textAlign: TextAlign.center,
           ),
@@ -440,34 +443,36 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
           OutlinedButton.icon(
             onPressed: _isProcessing ? null : _importVideoFile,
             icon: const Icon(Icons.upload_file),
-            label: const Text('导入视频'),
+            label: Text(l10n.videoImportVideo),
           ),
         ],
       ),
     );
   }
-  
+
   /// 生成中的进度条。转圈必须配文案（「不许无限转圈」红线）。
   Widget _buildProcessingIndicator() {
-    return const Row(
+    final l10n = AppLocalizations.of(context);
+    return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        SizedBox(
+        const SizedBox(
           width: 18,
           height: 18,
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
-        SizedBox(width: 12),
-        Text('正在生成演示文稿，请稍候…'),
+        const SizedBox(width: 12),
+        Text(l10n.msgGenerating),
       ],
     );
   }
 
   /// 点一次开始录音，再点一次停止并生成 PPT。
   Future<void> _startVoiceRecording() async {
+    final l10n = AppLocalizations.of(context);
     final audio = _audioService;
     if (audio == null) {
-      _notifyError('录音服务未就绪，请重启应用后再试');
+      _notifyError(l10n.errRecorderNotReady);
       return;
     }
 
@@ -476,7 +481,7 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
       _isRecording = false;
       if (mounted) setState(() {});
       if (path == null) {
-        _notifyError('录音已停止，但没有拿到音频文件');
+        _notifyError(l10n.errNoAudioAfterStop);
         return;
       }
       await _generatePPTFromAudio(path);
@@ -485,18 +490,18 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
 
     final granted = await audio.requestMicrophonePermission();
     if (!granted) {
-      _notifyError('没有麦克风权限，无法录音');
+      _notifyError(l10n.errNoMicPermission);
       return;
     }
     try {
       await audio.startRecording();
     } catch (e) {
-      _notifyError('无法开始录音：$e');
+      _notifyError(l10n.errStartRecordingFailed('$e'));
       return;
     }
     _isRecording = true;
     if (mounted) setState(() {});
-    _notifyInfo('正在录音，再次点击「停止录音」并生成 PPT');
+    _notifyInfo(l10n.msgRecordingHint);
   }
 
   Future<void> _importAudioFile() async {
@@ -506,9 +511,10 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
   }
 
   Future<void> _importVideoFile() async {
+    final l10n = AppLocalizations.of(context);
     final processor = _videoToPPTProcessor;
     if (processor == null) {
-      _notifyError('视频处理服务未就绪，请重启应用后再试');
+      _notifyError(l10n.errVideoServiceNotReady);
       return;
     }
     final path = await _pickFile(['mp4', 'mov', 'avi', 'mkv', 'webm']);
@@ -524,7 +530,7 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
       _reportResult(
           result.success, result.outputPath, result.error, result.processingTime);
     } catch (e) {
-      _notifyError('视频转 PPT 失败：$e');
+      _notifyError(l10n.errVideoToPptFailed('$e'));
     } finally {
       _setProcessing(false);
     }
@@ -532,9 +538,10 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
 
   /// 用一个音频文件跑出 PPT（录音产出或导入的文件都走这里）。
   Future<void> _generatePPTFromAudio(String audioPath) async {
+    final l10n = AppLocalizations.of(context);
     final processor = _speechToPPTProcessor;
     if (processor == null) {
-      _notifyError('语音处理服务未就绪，请重启应用后再试');
+      _notifyError(l10n.errAudioServiceNotReady);
       return;
     }
     _setProcessing(true);
@@ -547,7 +554,7 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
       _reportResult(
           result.success, result.outputPath, result.error, result.processingTime);
     } catch (e) {
-      _notifyError('音频转 PPT 失败：$e');
+      _notifyError(l10n.errAudioToPptFailed('$e'));
     } finally {
       _setProcessing(false);
     }
@@ -563,10 +570,11 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
   void _reportResult(
       bool success, String? outputPath, String? error, Duration took) {
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     if (success && outputPath != null) {
-      _notifyInfo('已生成：$outputPath（用时 ${took.inSeconds} 秒）');
+      _notifyInfo(l10n.msgGenerated(outputPath, took.inSeconds));
     } else {
-      _notifyError(error ?? '生成失败：处理器返回失败');
+      _notifyError(error ?? l10n.errGenerationFailed);
     }
   }
 
@@ -582,6 +590,7 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
 
   /// 弹系统文件选择器，取消或失败返回 null。
   Future<String?> _pickFile(List<String> extensions) async {
+    final l10n = AppLocalizations.of(context);
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -589,7 +598,7 @@ class _MainAppPageState extends ConsumerState<MainAppPage> {
       );
       return result?.files.single.path;
     } catch (e) {
-      _notifyError('无法打开文件选择器：$e');
+      _notifyError(l10n.errFilePickerFailed('$e'));
       return null;
     }
   }

@@ -4,6 +4,8 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/i18n/locale_provider.dart';
+import '../../generated/app_localizations.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
@@ -15,26 +17,26 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   final TextEditingController _userNameController = TextEditingController();
   final TextEditingController _companyNameController = TextEditingController();
-  
-  String _selectedLanguage = 'en';
+
+  String _selectedLanguage = 'zh';
   bool _isDarkMode = false;
   bool _enableNotifications = true;
   bool _autoSave = true;
   int _autoSaveInterval = 5; // minutes
-  
+
   @override
   void initState() {
     super.initState();
     _loadSettings();
   }
-  
+
   void _loadSettings() {
     _userNameController.text = AppConfig.userName;
     _companyNameController.text = AppConfig.companyName;
     _selectedLanguage = AppConfig.language;
     _isDarkMode = AppConfig.isDarkMode;
   }
-  
+
   @override
   void dispose() {
     _userNameController.dispose();
@@ -49,7 +51,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         children: [
           // Title Bar
           _buildTitleBar(),
-          
+
           // Main Content
           Expanded(
             child: _buildMainContent(),
@@ -58,8 +60,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
   Widget _buildTitleBar() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       height: 40,
       decoration: BoxDecoration(
@@ -79,7 +82,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
           const SizedBox(width: 16),
           Text(
-            'Settings',
+            l10n.settingsTitle,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const Spacer(),
@@ -100,69 +103,71 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
   Widget _buildMainContent() {
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppConstants.largePadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // User Profile Section
-          _buildSectionHeader('User Profile'),
+          _buildSectionHeader(l10n.settingsUserProfile),
           _buildUserProfileSection(),
-          
+
           const SizedBox(height: 32),
-          
+
           // Appearance Section
-          _buildSectionHeader('Appearance'),
+          _buildSectionHeader(l10n.settingsAppearance),
           _buildAppearanceSection(),
-          
+
           const SizedBox(height: 32),
-          
+
           // AI Settings Section
-          _buildSectionHeader('AI Settings'),
+          _buildSectionHeader(l10n.settingsAiSettings),
           _buildAISettingsSection(),
-          
+
           const SizedBox(height: 32),
-          
+
           // Collaboration Section
-          _buildSectionHeader('Collaboration'),
+          _buildSectionHeader(l10n.settingsCollaboration),
           _buildCollaborationSection(),
-          
+
           const SizedBox(height: 32),
-          
+
           // Advanced Section
-          _buildSectionHeader('Advanced'),
+          _buildSectionHeader(l10n.settingsAdvanced),
           _buildAdvancedSection(),
-          
+
           const SizedBox(height: 32),
-          
+
           // Save Button
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _saveSettings,
-              child: const Text('Save Settings'),
+              child: Text(l10n.settingsSave),
             ),
           ),
         ],
       ),
     );
   }
-  
+
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Text(
         title,
         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.bold,
-        ),
+              fontWeight: FontWeight.bold,
+            ),
       ),
     );
   }
-  
+
   Widget _buildUserProfileSection() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -184,25 +189,25 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // User Name
             TextField(
               controller: _userNameController,
-              decoration: const InputDecoration(
-                labelText: 'User Name',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person),
+              decoration: InputDecoration(
+                labelText: l10n.settingsUserName,
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.person),
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Company Name
             TextField(
               controller: _companyNameController,
-              decoration: const InputDecoration(
-                labelText: 'Company Name',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.business),
+              decoration: InputDecoration(
+                labelText: l10n.settingsCompanyName,
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.business),
               ),
             ),
           ],
@@ -210,8 +215,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
   Widget _buildAppearanceSection() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -219,8 +225,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           children: [
             // Theme Toggle
             SwitchListTile(
-              title: const Text('Dark Mode'),
-              subtitle: const Text('Use dark theme for the application'),
+              title: Text(l10n.settingsDarkMode),
+              subtitle: Text(l10n.settingsDarkModeDesc),
               value: _isDarkMode,
               onChanged: (value) {
                 setState(() {
@@ -231,13 +237,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 _isDarkMode ? Icons.dark_mode : Icons.light_mode,
               ),
             ),
-            
+
             const Divider(),
-            
+
             // Language Selection
             ListTile(
               leading: const Icon(Icons.language),
-              title: const Text('Language'),
+              title: Text(l10n.settingsLanguage),
               subtitle: Text(_getLanguageName(_selectedLanguage)),
               trailing: DropdownButton<String>(
                 value: _selectedLanguage,
@@ -246,13 +252,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     setState(() {
                       _selectedLanguage = value;
                     });
+                    // 立即切换全站语言并记住选择
+                    ref.read(localeProvider.notifier).setLanguage(value);
                   }
                 },
-                items: const [
-                  DropdownMenuItem(value: 'en', child: Text('English')),
-                  DropdownMenuItem(value: 'zh', child: Text('中文')),
-                  DropdownMenuItem(value: 'ja', child: Text('日本語')),
-                  DropdownMenuItem(value: 'ko', child: Text('한국어')),
+                items: [
+                  DropdownMenuItem(value: 'zh', child: Text(l10n.langZh)),
+                  DropdownMenuItem(value: 'en', child: Text(l10n.langEn)),
                 ],
               ),
             ),
@@ -261,8 +267,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
   Widget _buildAISettingsSection() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -271,46 +278,50 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             // AI Model Selection
             ListTile(
               leading: const Icon(Icons.psychology),
-              title: const Text('AI Model'),
-              subtitle: const Text('TensorFlow Lite (Local)'),
+              title: Text(l10n.settingsAiModel),
+              subtitle: Text(l10n.settingsAiModelDesc),
               trailing: ElevatedButton(
                 onPressed: () {
                   // TODO: Open model selection dialog
                 },
-                child: const Text('Configure'),
+                child: Text(l10n.settingsConfigure),
               ),
             ),
-            
+
             const Divider(),
-            
+
             // Auto-generate suggestions
             SwitchListTile(
-              title: const Text('Auto-generate Suggestions'),
-              subtitle: const Text('Show AI suggestions while editing'),
+              title: Text(l10n.settingsAutoSuggestions),
+              subtitle: Text(l10n.settingsAutoSuggestionsDesc),
               value: true,
               onChanged: (value) {
                 // TODO: Implement auto-suggestions toggle
               },
               secondary: const Icon(Icons.auto_awesome),
             ),
-            
+
             const Divider(),
-            
+
             // Content generation style
             ListTile(
               leading: const Icon(Icons.style),
-              title: const Text('Default Style'),
-              subtitle: const Text('Business'),
+              title: Text(l10n.settingsDefaultStyle),
+              subtitle: Text(l10n.styleBusiness),
               trailing: DropdownButton<String>(
                 value: 'business',
                 onChanged: (value) {
                   // TODO: Implement style selection
                 },
-                items: const [
-                  DropdownMenuItem(value: 'business', child: Text('Business')),
-                  DropdownMenuItem(value: 'academic', child: Text('Academic')),
-                  DropdownMenuItem(value: 'creative', child: Text('Creative')),
-                  DropdownMenuItem(value: 'minimalist', child: Text('Minimalist')),
+                items: [
+                  DropdownMenuItem(
+                      value: 'business', child: Text(l10n.styleBusiness)),
+                  DropdownMenuItem(
+                      value: 'academic', child: Text(l10n.styleAcademic)),
+                  DropdownMenuItem(
+                      value: 'creative', child: Text(l10n.styleCreative)),
+                  DropdownMenuItem(
+                      value: 'minimalist', child: Text(l10n.styleMinimalist)),
                 ],
               ),
             ),
@@ -319,8 +330,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
   Widget _buildCollaborationSection() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -328,8 +340,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           children: [
             // Notifications
             SwitchListTile(
-              title: const Text('Enable Notifications'),
-              subtitle: const Text('Receive collaboration notifications'),
+              title: Text(l10n.settingsEnableNotifications),
+              subtitle: Text(l10n.settingsEnableNotificationsDesc),
               value: _enableNotifications,
               onChanged: (value) {
                 setState(() {
@@ -338,13 +350,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               },
               secondary: const Icon(Icons.notifications),
             ),
-            
+
             const Divider(),
-            
+
             // Auto-save
             SwitchListTile(
-              title: const Text('Auto-save'),
-              subtitle: const Text('Automatically save changes'),
+              title: Text(l10n.settingsAutoSave),
+              subtitle: Text(l10n.settingsAutoSaveDesc),
               value: _autoSave,
               onChanged: (value) {
                 setState(() {
@@ -353,15 +365,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               },
               secondary: const Icon(Icons.save),
             ),
-            
+
             if (_autoSave) ...[
               const Divider(),
-              
+
               // Auto-save interval
               ListTile(
                 leading: const Icon(Icons.timer),
-                title: const Text('Auto-save Interval'),
-                subtitle: Text('$_autoSaveInterval minutes'),
+                title: Text(l10n.settingsAutoSaveInterval),
+                subtitle: Text(l10n.settingsMinutes(_autoSaveInterval)),
                 trailing: DropdownButton<int>(
                   value: _autoSaveInterval,
                   onChanged: (value) {
@@ -372,10 +384,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     }
                   },
                   items: const [
-                    DropdownMenuItem(value: 1, child: Text('1 minute')),
-                    DropdownMenuItem(value: 5, child: Text('5 minutes')),
-                    DropdownMenuItem(value: 10, child: Text('10 minutes')),
-                    DropdownMenuItem(value: 30, child: Text('30 minutes')),
+                    DropdownMenuItem(value: 1, child: Text('1')),
+                    DropdownMenuItem(value: 5, child: Text('5')),
+                    DropdownMenuItem(value: 10, child: Text('10')),
+                    DropdownMenuItem(value: 30, child: Text('30')),
                   ],
                 ),
               ),
@@ -385,8 +397,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
   Widget _buildAdvancedSection() {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -395,54 +408,54 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             // Clear cache
             ListTile(
               leading: const Icon(Icons.cleaning_services),
-              title: const Text('Clear Cache'),
-              subtitle: const Text('Clear temporary files and cache'),
+              title: Text(l10n.settingsClearCache),
+              subtitle: Text(l10n.settingsClearCacheDesc),
               trailing: ElevatedButton(
                 onPressed: _clearCache,
-                child: const Text('Clear'),
+                child: Text(l10n.settingsClear),
               ),
             ),
-            
+
             const Divider(),
-            
+
             // Export settings
             ListTile(
               leading: const Icon(Icons.upload),
-              title: const Text('Export Settings'),
-              subtitle: const Text('Export current settings to file'),
+              title: Text(l10n.settingsExportSettings),
+              subtitle: Text(l10n.settingsExportSettingsDesc),
               trailing: ElevatedButton(
                 onPressed: _exportSettings,
-                child: const Text('Export'),
+                child: Text(l10n.settingsExport),
               ),
             ),
-            
+
             const Divider(),
-            
+
             // Import settings
             ListTile(
               leading: const Icon(Icons.download),
-              title: const Text('Import Settings'),
-              subtitle: const Text('Import settings from file'),
+              title: Text(l10n.settingsImportSettings),
+              subtitle: Text(l10n.settingsImportSettingsDesc),
               trailing: ElevatedButton(
                 onPressed: _importSettings,
-                child: const Text('Import'),
+                child: Text(l10n.settingsImport),
               ),
             ),
-            
+
             const Divider(),
-            
+
             // Reset to defaults
             ListTile(
               leading: const Icon(Icons.restore),
-              title: const Text('Reset to Defaults'),
-              subtitle: const Text('Reset all settings to default values'),
+              title: Text(l10n.settingsResetDefaults),
+              subtitle: Text(l10n.settingsResetDefaultsDesc),
               trailing: ElevatedButton(
                 onPressed: _resetToDefaults,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.error,
                   foregroundColor: Theme.of(context).colorScheme.onError,
                 ),
-                child: const Text('Reset'),
+                child: Text(l10n.settingsReset),
               ),
             ),
           ],
@@ -450,98 +463,98 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
   String _getLanguageName(String code) {
     switch (code) {
-      case 'en':
-        return 'English';
       case 'zh':
-        return '中文';
-      case 'ja':
-        return '日本語';
-      case 'ko':
-        return '한국어';
+        return AppLocalizations.of(context).langZh;
+      case 'en':
       default:
-        return 'English';
+        return AppLocalizations.of(context).langEn;
     }
   }
-  
+
   void _saveSettings() {
+    final l10n = AppLocalizations.of(context);
     // Save user profile
     AppConfig.userName = _userNameController.text;
     AppConfig.companyName = _companyNameController.text;
-    
+
     // Save appearance settings
     AppConfig.isDarkMode = _isDarkMode;
     AppConfig.language = _selectedLanguage;
-    
+
     // Show success message
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Settings saved successfully'),
+      SnackBar(
+        content: Text(l10n.settingsSaveSuccess),
         backgroundColor: Colors.green,
       ),
     );
   }
-  
+
   void _clearCache() {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Clear Cache'),
-        content: const Text('Are you sure you want to clear the cache? This will remove temporary files.'),
+        title: Text(l10n.settingsClearCache),
+        content: Text(l10n.settingsClearCacheConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Cache cleared successfully'),
+                SnackBar(
+                  content: Text(l10n.settingsCacheCleared),
                   backgroundColor: Colors.green,
                 ),
               );
             },
-            child: const Text('Clear'),
+            child: Text(l10n.settingsClear),
           ),
         ],
       ),
     );
   }
-  
+
   void _exportSettings() {
     // TODO: Implement settings export
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Settings export not yet implemented'),
+      SnackBar(
+        content:
+            Text(AppLocalizations.of(context).settingsExportNotImplemented),
         backgroundColor: Colors.orange,
       ),
     );
   }
-  
+
   void _importSettings() {
     // TODO: Implement settings import
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Settings import not yet implemented'),
+      SnackBar(
+        content:
+            Text(AppLocalizations.of(context).settingsImportNotImplemented),
         backgroundColor: Colors.orange,
       ),
     );
   }
-  
+
   void _resetToDefaults() {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset to Defaults'),
-        content: const Text('Are you sure you want to reset all settings to default values? This cannot be undone.'),
+        title: Text(l10n.settingsResetDefaults),
+        content: Text(l10n.settingsResetConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -549,15 +562,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               setState(() {
                 _userNameController.text = '';
                 _companyNameController.text = '';
-                _selectedLanguage = 'en';
+                _selectedLanguage = 'zh';
                 _isDarkMode = false;
                 _enableNotifications = true;
                 _autoSave = true;
                 _autoSaveInterval = 5;
               });
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Settings reset to defaults'),
+                SnackBar(
+                  content: Text(l10n.settingsResetDone),
                   backgroundColor: Colors.green,
                 ),
               );
@@ -565,7 +578,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('Reset'),
+            child: Text(l10n.settingsReset),
           ),
         ],
       ),

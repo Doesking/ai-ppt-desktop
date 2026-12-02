@@ -95,12 +95,12 @@ class TFLiteEngine implements AIEngine {
   }
   
   /// Get model input type
-  TfLiteType? get inputType {
+  TensorType? get inputType {
     return _interpreter?.getInputTensor(0).type;
   }
   
   /// Get model output type
-  TfLiteType? get outputType {
+  TensorType? get outputType {
     return _interpreter?.getOutputTensor(0).type;
   }
   

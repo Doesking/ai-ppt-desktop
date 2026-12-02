@@ -102,6 +102,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msgVideoNotImplemented => 'Video import not yet implemented';
 
   @override
+  String get voiceStopRecording => 'Stop Recording';
+
+  @override
+  String get msgGenerating => 'Generating presentation, please wait…';
+
+  @override
+  String get errRecorderNotReady =>
+      'Recording service not ready, please restart the app';
+
+  @override
+  String get errNoAudioAfterStop =>
+      'Recording stopped but no audio file was captured';
+
+  @override
+  String get errNoMicPermission => 'No microphone permission, cannot record';
+
+  @override
+  String errStartRecordingFailed(String e) {
+    return 'Failed to start recording: $e';
+  }
+
+  @override
+  String get msgRecordingHint =>
+      'Recording… click \'Stop Recording\' again to generate PPT';
+
+  @override
+  String get errVideoServiceNotReady =>
+      'Video processing service not ready, please restart the app';
+
+  @override
+  String errVideoToPptFailed(String e) {
+    return 'Video to PPT failed: $e';
+  }
+
+  @override
+  String get errAudioServiceNotReady =>
+      'Voice processing service not ready, please restart the app';
+
+  @override
+  String errAudioToPptFailed(String e) {
+    return 'Audio to PPT failed: $e';
+  }
+
+  @override
+  String msgGenerated(String outputPath, int seconds) {
+    return 'Generated: $outputPath (${seconds}s)';
+  }
+
+  @override
+  String get errGenerationFailed =>
+      'Generation failed: processor returned failure';
+
+  @override
+  String errFilePickerFailed(String e) {
+    return 'Failed to open file picker: $e';
+  }
+
+  @override
   String get homeWelcome => 'Welcome to AI PPT Desktop';
 
   @override

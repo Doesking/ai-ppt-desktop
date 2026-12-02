@@ -278,6 +278,90 @@ abstract class AppLocalizations {
   /// **'视频导入尚未实现'**
   String get msgVideoNotImplemented;
 
+  /// No description provided for @voiceStopRecording.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止录音'**
+  String get voiceStopRecording;
+
+  /// No description provided for @msgGenerating.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在生成演示文稿，请稍候…'**
+  String get msgGenerating;
+
+  /// No description provided for @errRecorderNotReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'录音服务未就绪，请重启应用后再试'**
+  String get errRecorderNotReady;
+
+  /// No description provided for @errNoAudioAfterStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'录音已停止，但没有拿到音频文件'**
+  String get errNoAudioAfterStop;
+
+  /// No description provided for @errNoMicPermission.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有麦克风权限，无法录音'**
+  String get errNoMicPermission;
+
+  /// No description provided for @errStartRecordingFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法开始录音：{e}'**
+  String errStartRecordingFailed(String e);
+
+  /// No description provided for @msgRecordingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在录音，再次点击「停止录音」并生成 PPT'**
+  String get msgRecordingHint;
+
+  /// No description provided for @errVideoServiceNotReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频处理服务未就绪，请重启应用后再试'**
+  String get errVideoServiceNotReady;
+
+  /// No description provided for @errVideoToPptFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频转 PPT 失败：{e}'**
+  String errVideoToPptFailed(String e);
+
+  /// No description provided for @errAudioServiceNotReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音处理服务未就绪，请重启应用后再试'**
+  String get errAudioServiceNotReady;
+
+  /// No description provided for @errAudioToPptFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'音频转 PPT 失败：{e}'**
+  String errAudioToPptFailed(String e);
+
+  /// No description provided for @msgGenerated.
+  ///
+  /// In zh, this message translates to:
+  /// **'已生成：{outputPath}（用时 {seconds} 秒）'**
+  String msgGenerated(String outputPath, int seconds);
+
+  /// No description provided for @errGenerationFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'生成失败：处理器返回失败'**
+  String get errGenerationFailed;
+
+  /// No description provided for @errFilePickerFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开文件选择器：{e}'**
+  String errFilePickerFailed(String e);
+
   /// No description provided for @homeWelcome.
   ///
   /// In zh, this message translates to:

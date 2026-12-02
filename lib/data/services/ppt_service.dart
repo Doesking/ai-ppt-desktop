@@ -116,7 +116,7 @@ class PPTService {
   }) async {
     final bytes = await presentation.save();
     if (bytes == null) {
-      throw Exception('保存失败：PPTX 生成返回空数据');
+      throw Exception('Save failed: PPTX generation returned empty data');
     }
     
     // Determine save path

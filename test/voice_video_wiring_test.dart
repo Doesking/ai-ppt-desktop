@@ -22,6 +22,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('zh'),
         home: ProviderScope(child: MainAppPage())),
     );
     // 覆盖 _initializeServices 里 1.5s 的插件初始化超时兜底

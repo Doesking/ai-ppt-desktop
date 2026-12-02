@@ -99,6 +99,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String get msgVideoNotImplemented => '视频导入尚未实现';
 
   @override
+  String get voiceStopRecording => '停止录音';
+
+  @override
+  String get msgGenerating => '正在生成演示文稿，请稍候…';
+
+  @override
+  String get errRecorderNotReady => '录音服务未就绪，请重启应用后再试';
+
+  @override
+  String get errNoAudioAfterStop => '录音已停止，但没有拿到音频文件';
+
+  @override
+  String get errNoMicPermission => '没有麦克风权限，无法录音';
+
+  @override
+  String errStartRecordingFailed(String e) {
+    return '无法开始录音：$e';
+  }
+
+  @override
+  String get msgRecordingHint => '正在录音，再次点击「停止录音」并生成 PPT';
+
+  @override
+  String get errVideoServiceNotReady => '视频处理服务未就绪，请重启应用后再试';
+
+  @override
+  String errVideoToPptFailed(String e) {
+    return '视频转 PPT 失败：$e';
+  }
+
+  @override
+  String get errAudioServiceNotReady => '语音处理服务未就绪，请重启应用后再试';
+
+  @override
+  String errAudioToPptFailed(String e) {
+    return '音频转 PPT 失败：$e';
+  }
+
+  @override
+  String msgGenerated(String outputPath, int seconds) {
+    return '已生成：$outputPath（用时 $seconds 秒）';
+  }
+
+  @override
+  String get errGenerationFailed => '生成失败：处理器返回失败';
+
+  @override
+  String errFilePickerFailed(String e) {
+    return '无法打开文件选择器：$e';
+  }
+
+  @override
   String get homeWelcome => '欢迎使用 AI PPT Desktop';
 
   @override

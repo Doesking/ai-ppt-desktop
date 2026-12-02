@@ -40,9 +40,8 @@ dependencies:
   # UI Components
   flutter_animate: ^4.2.0
   flutter_svg: ^2.0.7
-  
+
   # Utilities
-  dio: ^5.2.1+1
   path: ^1.8.3
   uuid: ^3.0.7
   intl: ^0.20.2

@@ -23,6 +23,9 @@ class AppTokens {
   static const Color darkText = Color(0xFFF3F4F6);
   static const Color darkMuted = Color(0xFF9CA3AF);
   static const Color darkPrimary = Color(0xFF3B82F6);
+  /// 暗色实底填充（主按钮背景；白字 on #1D4ED8 = 6.70:1，过 WCAG AA）。
+  /// 保留 darkPrimary 作文字/描边 accent，实底按钮用更深的 fill。
+  static const Color darkPrimaryFill = Color(0xFF1D4ED8);
   static const Color darkSuccess = Color(0xFF22C55E);
   static const Color darkWarning = Color(0xFFF59E0B);
   static const Color darkDanger = Color(0xFFEF4444);
@@ -73,7 +76,8 @@ class AppTheme {
       error: AppTokens.lightDanger,
     );
     return _build(scheme, AppTokens.lightBg, AppTokens.lightBgAlt,
-        AppTokens.lightText, AppTokens.lightMuted, AppTokens.lightBorder);
+        AppTokens.lightText, AppTokens.lightMuted, AppTokens.lightBorder,
+        AppTokens.lightPrimary);
   }
 
   /// 暗色主题（Design Token）
@@ -87,7 +91,8 @@ class AppTheme {
       error: AppTokens.darkDanger,
     );
     return _build(scheme, AppTokens.darkBg, AppTokens.darkBgAlt,
-        AppTokens.darkText, AppTokens.darkMuted, AppTokens.darkBorder);
+        AppTokens.darkText, AppTokens.darkMuted, AppTokens.darkBorder,
+        AppTokens.darkPrimaryFill);
   }
 
   /// 系统字体栈样式（§3.1，不用 google_fonts / Roboto）。
@@ -108,6 +113,7 @@ class AppTheme {
     Color text,
     Color muted,
     Color border,
+    Color primaryFill,
   ) {
     // 标题 20/18/16，正文 14，辅助 12（§3.1）
     final textTheme = TextTheme(
@@ -144,7 +150,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: scheme.primary,
+          backgroundColor: primaryFill,
           foregroundColor: scheme.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(

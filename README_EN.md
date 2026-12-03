@@ -50,8 +50,10 @@ The script detects the environment, installs dependencies, and launches the app.
 | 🤖 One-click Generate | Type a topic; AI plans structure, writes content, builds the deck |
 | 🎨 Smart Template Matching | Auto-picks templates by topic & style; enterprise brand library |
 | 🏢 Brand Management | Define colors / fonts / logo; apply to all slides in one click |
-| 👥 Team Collaboration | Real-time multi-user editing, comments and feedback |
+| 👥 Team Collaboration | Collaboration sessions & multi-user comments (**local prototype**: in-memory simulation, no real network sync, data stays on device) |
 | 📦 Multi-format Export | PPTX, Markdown |
+
+> **About the "Team Collaboration" boundary**: collaboration is currently a **local functional prototype** — sessions, participants and comments are simulated in memory and **do not traverse any network** (`collaboration_service.dart`'s `initialize()` notes "a real implementation would initialize WebSocket connections"; not enabled). **There is no real cross-device sync in the current version** — data never leaves the device. AI content generation (PPT outline/layout) is 100% done by on-device TFLite/ONNX models; fully usable offline. If network sync is added in the future, this policy will be updated and clearly noted.
 
 ---
 

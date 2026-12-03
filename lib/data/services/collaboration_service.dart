@@ -73,12 +73,16 @@ class CollaborationService {
     final port = await _server!.start(preferredPort: 9527, host: '0.0.0.0');
     final host = await getLanIpv4();
     _hostAddress = host;
-    await _discovery.startBroadcasting(
-      sessionId: sessionId,
-      sessionName: name,
-      port: port,
-      host: host,
-    );
+    try {
+      await _discovery.startBroadcasting(
+        sessionId: sessionId,
+        sessionName: name,
+        port: port,
+        host: host,
+      );
+    } catch (_) {
+      // mDNS 广播失败不阻断同步（发现是可选的；直连 host:port 仍可用）。
+    }
 
     _isHost = true;
     _participants
@@ -264,7 +268,9 @@ class CollaborationService {
 
   /// 结束会话（Host 停止广播与服务器）。
   Future<void> endSession({required String sessionId}) async {
-    await _discovery.stopBroadcasting();
+    try {
+      await _discovery.stopBroadcasting();
+    } catch (_) {}
     await _server?.stop();
     if (!_events.isClosed) {
       _events.add(CollaborationEvent(

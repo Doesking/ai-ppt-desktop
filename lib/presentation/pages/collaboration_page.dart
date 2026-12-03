@@ -587,7 +587,7 @@ class _CollaborationPageState extends ConsumerState<CollaborationPage> {
                   Text(
                     _showHostOfflineBanner
                         ? '正在重连…'
-                        : '已与 Host 同步：${_collaborationService.hostAddress ?? ""}',
+                        : '已与 Host 同步：${_currentSession?.hostUserId ?? ""}',
                     style: const TextStyle(fontSize: 12),
                   ),
                 ],

@@ -26,6 +26,7 @@ class _CollaborationPageState extends ConsumerState<CollaborationPage> {
   CollaborativeSession? _currentSession;
   List<CollaborationEvent> _events = [];
   List<String> _participants = [];
+  int _lastReceivedSeq = 0;
   bool _isLoading = true;
   
   @override
@@ -45,7 +46,7 @@ class _CollaborationPageState extends ConsumerState<CollaborationPage> {
       // Create a new session
       final session = await _collaborationService.createSession(
         presentationId: widget.presentationId,
-        hostUserId: 'user_1',
+        hostUserId: _collaborationService.localUserId,
         sessionName: 'Collaboration: ${widget.presentationTitle}',
       );
       
@@ -59,6 +60,25 @@ class _CollaborationPageState extends ConsumerState<CollaborationPage> {
       _collaborationService.listenToEvents(session.id).listen((event) {
         setState(() {
           _events.add(event);
+          // M2: 参与者列表随加入/离开事件实时更新（不再是硬编码）。
+          if (event.type == CollaborationEventType.userJoined) {
+            final userId = event.userId;
+            if (userId != _collaborationService.localUserId &&
+                !_participants.contains(userId)) {
+              _participants.add(userId);
+            }
+          } else if (event.type == CollaborationEventType.userLeft) {
+            _participants.remove(event.userId);
+          }
+          // M3: 并发编辑冲突提示（他人编辑覆盖当前内容时）。
+          if (event.type == CollaborationEventType.contentUpdated &&
+              event.userId != _collaborationService.localUserId) {
+            final incomingSeq = event.data['seq'];
+            if (incomingSeq is int && incomingSeq > _lastReceivedSeq) {
+              _lastReceivedSeq = incomingSeq;
+              _showOverwriteNotice(event.userName ?? '其他用户');
+            }
+          }
         });
       });
     } catch (e) {
@@ -480,7 +500,7 @@ class _CollaborationPageState extends ConsumerState<CollaborationPage> {
   }
   
   Widget _buildChatMessage(CollaborationEvent event) {
-    final isMe = event.userId == 'user_1';
+    final isMe = event.userId == _collaborationService.localUserId;
     
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -684,13 +704,28 @@ class _CollaborationPageState extends ConsumerState<CollaborationPage> {
   }
   
   void _shareSessionLink() {
-    // TODO: Implement share functionality
+    final address = _collaborationService.hostAddress ?? '本机';
+    final port = _collaborationService.hostPort ?? 0;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Share functionality not yet implemented'),
-        backgroundColor: Colors.orange,
+      SnackBar(
+        content: Text(
+          '邀请局域网设备加入：$address:$port\n'
+          '在另一台设备上打开"协作"页并选择"加入会话"即可同步。',
+        ),
+        backgroundColor: Colors.blue,
       ),
     );
+  }
+
+  void _showOverwriteNotice(String userName) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('$userName 的编辑已覆盖此处内容，请核对后手动调整。'),
+          backgroundColor: Colors.orange,
+        ),
+      );
   }
   
   void _endSession() {
@@ -750,7 +785,7 @@ class _CollaborationPageState extends ConsumerState<CollaborationPage> {
     // Send message
     _collaborationService.addComment(
       sessionId: _currentSession!.id,
-      userId: 'user_1',
+      userId: _collaborationService.localUserId,
       userName: 'You',
       slideId: 'current',
       comment: message,

@@ -56,6 +56,9 @@ dependencies:
   # Logging
   logger: ^1.4.0
 
+  # LAN Collaboration (mDNS discovery + dart:io WebSocket sync)
+  bonsoir: ^5.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

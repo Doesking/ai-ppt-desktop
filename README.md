@@ -2,6 +2,8 @@
 
 > 🎯 语音 / 视频一键转 PPT 的跨平台桌面应用 · Flutter · macOS / Windows / Linux
 
+> 🎨 Design system: [DESIGN.md](./DESIGN.md)
+
 [English](README_EN.md) | 中文
 
 <p align="center">

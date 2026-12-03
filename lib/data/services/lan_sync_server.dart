@@ -15,6 +15,8 @@ import 'sync_event.dart';
 class LanSyncServer {
   HttpServer? _server;
   final Set<WebSocket> _peers = {};
+  final Map<WebSocket, String> _peerUsers = {};
+  final Set<WebSocket> _intentionalClose = {};
   final List<SyncEvent> _eventLog = [];
   final StreamController<SyncEvent> _incoming =
       StreamController<SyncEvent>.broadcast();
@@ -71,6 +73,7 @@ class LanSyncServer {
 
   void _onPeerConnected(WebSocket ws) {
     _peers.add(ws);
+    _peerUsers.remove(ws);
 
     // 新连接的 Peer 先收到完整历史日志，用于状态对齐。
     ws.add(jsonEncode({
@@ -80,9 +83,32 @@ class LanSyncServer {
 
     ws.listen(
       (raw) => _onMessage(raw, ws),
-      onDone: () => _peers.remove(ws),
-      onError: (_) => _peers.remove(ws),
+      onDone: () => _handlePeerClosed(ws),
+      onError: (_) => _handlePeerClosed(ws),
     );
+  }
+
+  /// Peer 断开（含主动断开与异常断开）。主动关闭（stop/restart）不广播
+  /// userLeft；Peer 未发 userLeft 就断开时合成一条，让 Host 参与者列表剔除。
+  void _handlePeerClosed(WebSocket ws) {
+    _peers.remove(ws);
+    if (_intentionalClose.remove(ws)) {
+      _peerUsers.remove(ws);
+      return;
+    }
+    final userId = _peerUsers.remove(ws);
+    if (userId == null) return;
+    final leave = SyncEvent(
+      id: 'left_${DateTime.now().microsecondsSinceEpoch}',
+      userId: userId,
+      timestamp: DateTime.now(),
+      type: SyncEventType.userLeft,
+      payload: const {},
+    );
+    final event = leave.withSeq(_nextSeq++);
+    _eventLog.add(event);
+    if (!_incoming.isClosed) _incoming.add(event);
+    _broadcastExcept(ws, event);
   }
 
   void _onMessage(dynamic raw, WebSocket sender) {
@@ -92,6 +118,11 @@ class LanSyncServer {
       final eventMap = decoded['event'];
       if (eventMap is! Map) return;
       final incoming = SyncEvent.fromJson(Map<String, dynamic>.from(eventMap));
+
+      // 记录该 Peer 的 userId（硬断连时合成 userLeft 用）。
+      if (incoming.type == SyncEventType.userJoined) {
+        _peerUsers[sender] = incoming.userId;
+      }
 
       // Host 分配全局顺序（修复跨设备墙钟不同步的 LWW 比较问题）。
       final event = incoming.withSeq(_nextSeq++);
@@ -146,9 +177,12 @@ class LanSyncServer {
   /// 仅停止网络监听/连接，不关闭事件流（start() 重启时保留事件流）。
   Future<void> _stopNetwork() async {
     for (final peer in List<WebSocket>.from(_peers)) {
+      // 标记主动关闭：onDone 触发时不广播合成 userLeft。
+      _intentionalClose.add(peer);
       await peer.close();
     }
     _peers.clear();
+    _peerUsers.clear();
     await _server?.close(force: true);
     _server = null;
   }

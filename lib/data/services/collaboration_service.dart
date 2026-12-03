@@ -22,6 +22,10 @@ class CollaborationService {
   final StreamController<CollaborationEvent> _events =
       StreamController<CollaborationEvent>.broadcast();
   final List<String> _participants = [];
+  final Set<String> _seenEventIds = {};
+  String? _peerUserId;
+  String? _peerUserName;
+  bool _wasConnected = false;
   CollaborativeSession? _currentSession;
   bool _isInitialized = false;
   bool _isHost = false;
@@ -29,7 +33,28 @@ class CollaborationService {
 
   CollaborationService({LanSyncServer? server, LanSyncClient? client})
       : _server = server ?? LanSyncServer(),
-        _client = client ?? LanSyncClient();
+        _client = client ?? LanSyncClient() {
+    // Peer 侧：Host 离线/长时间断线（重连耗尽）时给页面发一次收尾提示。
+    // 客户端会继续重试，Wi-Fi 恢复后自动重连。
+    _client!.connectionLost.listen((_) {
+      if (!_events.isClosed) {
+        _events.add(CollaborationEvent(
+          type: CollaborationEventType.connectionLost,
+          userId: kLocalUserId,
+          timestamp: DateTime.now(),
+          data: const {},
+        ));
+      }
+    });
+  }
+
+  /// Peer 侧连接状态（true=已连，false=断开）。Host 角色无意义。
+  Stream<bool> get connectionState =>
+      _client?.connectionState ?? const Stream<bool>.empty();
+
+  /// Peer 侧 Host 离线/断线提示（重连耗尽，但会继续重试）。
+  Stream<void> get connectionLost =>
+      _client?.connectionLost ?? const Stream<void>.empty();
 
   bool get isInitialized => _isInitialized;
   bool get isHost => _isHost;
@@ -88,6 +113,7 @@ class CollaborationService {
     _participants
       ..clear()
       ..add(hostUserId);
+    _seenEventIds.clear();
     _server!.events.listen(_onSyncEvent);
 
     final session = CollaborativeSession(
@@ -121,26 +147,37 @@ class CollaborationService {
     required String userId,
     String? userName,
     String sessionName = 'LAN Session',
+    int? maxReconnectAttempts,
   }) async {
     if (!_isInitialized) {
       throw Exception('Collaboration service not initialized');
     }
-    await _client!.connect(host, port);
+    await _client!.connect(
+      host,
+      port,
+      maxReconnectAttempts: maxReconnectAttempts ?? 5,
+    );
     _isHost = false;
+    _seenEventIds.clear();
     _client!.events.listen(_onSyncEvent);
+
+    _peerUserId = userId;
+    _peerUserName = userName ?? userId;
+    _wasConnected = true;
+    // 重连成功（断开→恢复）后重新宣布加入，让 Host 参与者列表恢复。
+    _client!.connectionState.listen((connected) {
+      if (connected && !_wasConnected && _currentSession != null) {
+        _announceJoin();
+      }
+      _wasConnected = connected;
+    });
 
     _participants
       ..clear()
       ..add(userId);
 
     // 通知 Host 我已加入。
-    _sendSync(SyncEvent(
-      id: 'evt_${DateTime.now().microsecondsSinceEpoch}',
-      userId: userId,
-      timestamp: DateTime.now(),
-      type: SyncEventType.userJoined,
-      payload: {'userName': userName ?? userId},
-    ));
+    _announceJoin();
 
     final session = CollaborativeSession(
       id: 'peer_session_${DateTime.now().millisecondsSinceEpoch}',
@@ -159,6 +196,9 @@ class CollaborationService {
   // ─── 事件 ──────────────────────────────────────────────────────
 
   void _onSyncEvent(SyncEvent e) {
+    // 按事件 id 去重：重连后服务器下发 sync_init 全量回放，避免同一事件被
+    // 页面重复消费（userJoined/userLeft 幂等，但 comment/edit 会重复渲染）。
+    if (!_seenEventIds.add(e.id)) return;
     if (e.type == SyncEventType.userJoined) {
       if (!_participants.contains(e.userId)) _participants.add(e.userId);
     } else if (e.type == SyncEventType.userLeft) {
@@ -207,6 +247,19 @@ class CollaborationService {
     } else {
       _client?.sendEvent(e);
     }
+  }
+
+  /// 以 Peer 身份宣布加入（初次加入 + 重连成功后恢复参与者）。
+  void _announceJoin() {
+    final userId = _peerUserId;
+    if (userId == null) return;
+    _sendSync(SyncEvent(
+      id: 'evt_${DateTime.now().microsecondsSinceEpoch}',
+      userId: userId,
+      timestamp: DateTime.now(),
+      type: SyncEventType.userJoined,
+      payload: {'userName': _peerUserName ?? userId},
+    ));
   }
 
   /// 监听协作事件（Host 与 Peer 共用）。
@@ -429,6 +482,8 @@ enum CollaborationEventType {
   sessionEnded,
   cursorMoved,
   selectionChanged,
+  /// Host 离线/断线（重连耗尽，客户端会继续重试）。
+  connectionLost,
 }
 
 /// Content update types

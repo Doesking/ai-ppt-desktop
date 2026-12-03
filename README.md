@@ -95,6 +95,7 @@ ai-ppt-desktop/
 | [发布清单](docs/release_checklist.md) | 版本发布检查项 |
 | [测试报告](docs/full_functional_test_report.md) | 功能测试结果 |
 | [性能优化](docs/performance_optimization.md) | 性能分析与优化记录 |
+| [隐私政策](docs/privacy.md) | 数据不出设备——无网络、无遥测、无账号 |
 
 ---
 

@@ -95,6 +95,7 @@ ai-ppt-desktop/
 | [Release Checklist](docs/release_checklist.md) | Version release checks |
 | [Test Report](docs/full_functional_test_report.md) | Functional test results |
 | [Performance](docs/performance_optimization.md) | Performance analysis & optimizations |
+| [Privacy Policy](docs/privacy.md) | Data never leaves your device — no network, no telemetry, no account |
 
 ---
 

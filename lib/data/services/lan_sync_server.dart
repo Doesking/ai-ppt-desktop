@@ -111,7 +111,7 @@ class LanSyncServer {
     _broadcastAll(e);
   }
 
-  void _broadcastExcept(WebSocket sender, SyncEvent event) {
+  void _broadcastExcept(WebSocket? sender, SyncEvent event) {
     final encoded = jsonEncode({
       'type': 'sync_event',
       'event': event.toJson(),
@@ -122,6 +122,15 @@ class LanSyncServer {
         peer.add(encoded);
       }
     }
+  }
+
+  /// Host 自身产生一个事件：分配 seq、写入日志、并广播给**所有** Peer
+  /// （Peer 发来的事件走 `_onMessage`，host 自身的事件走这里）。
+  void broadcast(SyncEvent incoming) {
+    final event = incoming.withSeq(_nextSeq++);
+    _eventLog.add(event);
+    _incoming.add(event);
+    _broadcastExcept(null, event);
   }
 
   void _broadcastAll(SyncEvent event) {

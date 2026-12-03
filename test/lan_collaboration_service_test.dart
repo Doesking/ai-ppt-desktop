@@ -8,6 +8,7 @@ import 'package:ai_ppt_desktop/data/services/lan_sync_server.dart';
 /// CollaborationService 局域网端到端集成测试（单机 loopback 模拟 Host+Peer）。
 /// 覆盖验收 M1（连接）、M2（参与者动态）、M3（编辑/评论同步 + 冲突 seq）。
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('M1+M2: Host 创建会话，Peer 加入后 Host 参与者列表实时更新', () async {
     final host = CollaborationService(server: LanSyncServer());
     await host.initialize();

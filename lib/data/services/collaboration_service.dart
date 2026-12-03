@@ -358,7 +358,11 @@ class CollaborationService {
   }
 
   Future<void> dispose() async {
-    await _discovery.stop();
+    try {
+      await _discovery.stop();
+    } catch (_) {
+      // 测试/无宿主环境 mDNS 不可用，忽略。
+    }
     await _server?.stop();
     await _client?.disconnect();
     if (!_events.isClosed) await _events.close();

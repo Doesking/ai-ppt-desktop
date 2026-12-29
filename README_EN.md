@@ -11,7 +11,7 @@ English | [中文](README.md)
   <img src="https://img.shields.io/github/stars/Doesking/ai-ppt-desktop" alt="Stars">
 </p>
 
-> Drop in a recording or video, and the AI builds a fully-structured PPT for you — or just type a topic. Built for enterprise teams, with one-click brand application.
+> Drop in a recording or video, and the AI builds a fully-structured PPT for you — or just type a topic. One-click brand application.
 
 ---
 
@@ -48,7 +48,7 @@ The script detects the environment, installs dependencies, and launches the app.
 | 🎤 Voice to PPT | Record live or import audio; AI extracts key info into slides |
 | 🎬 Video to PPT | Import video; auto-extract audio track and keyframes into slides |
 | 🤖 One-click Generate | Type a topic; AI plans structure, writes content, builds the deck |
-| 🎨 Smart Template Matching | Auto-picks templates by topic & style; enterprise brand library |
+| 🎨 Smart Template Matching | Auto-picks templates by topic & style; brand library |
 | 🏢 Brand Management | Define colors / fonts / logo; apply to all slides in one click |
 | 👥 Team Collaboration | Collaboration sessions & multi-user comments (**local prototype**: in-memory simulation, no real network sync, data stays on device) |
 | 📦 Multi-format Export | PPTX, Markdown |

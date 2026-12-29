@@ -15,6 +15,10 @@
 
 > 打开即用：把一段录音或视频拖进来，AI 自动生成结构完整的 PPT；也可输入主题一键生成。支持品牌规范一键套用。
 
+| 浅色主题 | 深色主题 | 紧凑布局 |
+|---|---|---|
+| ![浅色主题首页](docs/screenshots/light_home.png) | ![深色主题首页](docs/screenshots/dark_home.png) | ![紧凑布局首页](docs/screenshots/compact_home.png) |
+
 ---
 
 ## 🚀 快速开始
